@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand Primary Colors -->
+    <color name="primary">#1E3A8A</color>
+    <color name="primary_dark">#0F172A</color>
+    <color name="primary_light">#3B82F6</color>
+    <color name="accent">#06B6D4</color>
+    <color name="accent_light">#E0F2FE</color>
+
+    <!-- Backgrounds & Surface -->
+    <color name="background">#F8FAFC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="drawer_bg">#FFFFFF</color>
+    <color name="divider">#E2E8F0</color>
+
+    <!-- Text Colors -->
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#64748B</color>
+    <color name="text_muted">#94A3B8</color>
+    <color name="text_on_primary">#FFFFFF</color>
+
+    <!-- Status Colors -->
+    <color name="status_pending">#EF4444</color>
+    <color name="status_pending_bg">#FEE2E2</color>
+    <color name="status_in_progress">#F59E0B</color>
+    <color name="status_in_progress_bg">#FEF3C7</color>
+    <color name="status_resolved">#10B981</color>
+    <color name="status_resolved_bg">#D1FAE5</color>
+
+    <!-- Priority Colors -->
+    <color name="priority_high">#DC2626</color>
+    <color name="priority_medium">#D97706</color>
+    <color name="priority_low">#2563EB</color>
+
+    <!-- Basic Colors -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="transparent">#00000000</color>
+</resources>

@@ -1,0 +1,108 @@
+<resources>
+    <string name="app_name">HostelHub</string>
+    <string name="app_tagline">Smart Hostel Management System</string>
+
+    <!-- Splash Screen -->
+    <string name="splash_welcome">Welcome to HostelHub</string>
+    <string name="splash_subtext">Your Student Residence Companion</string>
+    <string name="btn_get_started">Get Started</string>
+
+    <!-- Authentication -->
+    <string name="title_login">Welcome Back</string>
+    <string name="subtitle_login">Sign in to access your hostel account</string>
+    <string name="hint_username_email">Email or Username</string>
+    <string name="hint_password">Password</string>
+    <string name="btn_login">Login</string>
+    <string name="btn_register">Register</string>
+    <string name="prompt_no_account">Don\'t have an account?</string>
+    <string name="prompt_forgot_password">Forgot Password?</string>
+
+    <string name="title_register">Create Account</string>
+    <string name="subtitle_register">Join HostelHub today</string>
+    <string name="hint_full_name">Full Name</string>
+    <string name="hint_email">Email Address</string>
+    <string name="hint_confirm_password">Confirm Password</string>
+    <string name="hint_room_no">Room Number (e.g. B-302)</string>
+    <string name="hint_phone">Phone Number</string>
+
+    <string name="title_forgot_password">Forgot Password</string>
+    <string name="subtitle_forgot_password">Enter your registered email to reset password</string>
+    <string name="btn_send_code">Verify &amp; Continue</string>
+
+    <string name="title_reset_password">Reset Password</string>
+    <string name="subtitle_reset_password">Enter your new secure password</string>
+    <string name="hint_new_password">New Password</string>
+    <string name="btn_reset_password">Reset Password</string>
+
+    <!-- Dashboard -->
+    <string name="title_dashboard">HostelHub Dashboard</string>
+    <string name="label_quick_access">Quick Access Dashboard</string>
+    <string name="card_my_room">My Room</string>
+    <string name="card_my_room_sub">Block B - Room 302</string>
+    <string name="card_complaints">Complaints</string>
+    <string name="card_complaints_sub">Track &amp; Raise Issues</string>
+    <string name="card_notices">Notices</string>
+    <string name="card_notices_sub">Hostel Announcements</string>
+    <string name="card_mess">Mess Menu</string>
+    <string name="card_mess_sub">Daily Meals &amp; Timings</string>
+    <string name="card_schedule">Schedule</string>
+    <string name="card_schedule_sub">Gate &amp; Facility Hours</string>
+    <string name="card_profile">Profile</string>
+    <string name="card_profile_sub">User Account Info</string>
+
+    <!-- Tabs -->
+    <string name="tab_notices">Notices</string>
+    <string name="tab_complaints">Complaints</string>
+    <string name="tab_mess">Mess Menu</string>
+
+    <!-- Menu Items -->
+    <string name="menu_home">Home</string>
+    <string name="menu_room">My Room</string>
+    <string name="menu_complaints">Complaints</string>
+    <string name="menu_notices">Notices</string>
+    <string name="menu_mess">Mess Menu</string>
+    <string name="menu_schedule">Schedule</string>
+    <string name="menu_profile">Profile</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_about">About</string>
+    <string name="menu_logout">Logout</string>
+
+    <string name="menu_view">View Details</string>
+    <string name="menu_edit">Edit Complaint</string>
+    <string name="menu_delete">Delete Complaint</string>
+
+    <!-- Complaints Management -->
+    <string name="title_complaints_list">Complaints Portal</string>
+    <string name="btn_add_complaint">Raise Complaint</string>
+    <string name="title_add_complaint">Raise New Complaint</string>
+    <string name="title_edit_complaint">Edit Complaint</string>
+    <string name="hint_complaint_title">Complaint Title</string>
+    <string name="hint_complaint_desc">Detailed Description</string>
+    <string name="label_category">Category:</string>
+    <string name="label_priority">Priority:</string>
+    <string name="label_status">Status:</string>
+
+    <!-- Profile & Details -->
+    <string name="title_profile">Student Profile</string>
+    <string name="btn_edit_profile">Edit Profile</string>
+    <string name="btn_logout">Logout</string>
+    <string name="label_account">Account</string>
+
+    <!-- Validation & Toast Messages -->
+    <string name="err_empty_field">This field cannot be empty</string>
+    <string name="err_invalid_email">Please enter a valid email address</string>
+    <string name="err_short_password">Password must be at least 6 characters</string>
+    <string name="err_passwords_dont_match">Passwords do not match</string>
+    <string name="err_invalid_credentials">Invalid email or password</string>
+    <string name="err_user_not_found">No account found with this email</string>
+    <string name="err_user_exists">Account with this email already exists</string>
+
+    <string name="msg_login_success">Login successful!</string>
+    <string name="msg_register_success">Registration successful! Please login.</string>
+    <string name="msg_reset_success">Password reset successfully! Please login.</string>
+    <string name="msg_complaint_added">Complaint raised successfully!</string>
+    <string name="msg_complaint_updated">Complaint updated successfully!</string>
+    <string name="msg_complaint_deleted">Complaint deleted successfully!</string>
+    <string name="msg_logout_success">Logged out successfully.</string>
+    <string name="confirm_delete">Are you sure you want to delete this complaint?</string>
+</resources>
