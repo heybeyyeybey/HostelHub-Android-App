@@ -25,6 +25,7 @@ import com.example.hostelhub.adapters.ComplaintAdapter;
 import com.example.hostelhub.data.DataManager;
 import com.example.hostelhub.models.Complaint;
 import com.example.hostelhub.models.User;
+import com.example.hostelhub.utils.NetworkUtils;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.text.SimpleDateFormat;
@@ -48,23 +49,29 @@ public class ComplaintsFragment extends Fragment implements ComplaintAdapter.OnC
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_complaints, container, false);
 
+        if (getContext() != null) {
+            DataManager.getInstance().init(getContext());
+        }
+
         rvComplaints = view.findViewById(R.id.rv_complaints);
         tvEmpty = view.findViewById(R.id.tv_empty_complaints);
         FloatingActionButton fabAdd = view.findViewById(R.id.fab_add_complaint);
 
         rvComplaints.setLayoutManager(new LinearLayoutManager(getContext()));
-        complaintList = DataManager.getInstance().getComplaints();
-
-        adapter = new ComplaintAdapter(complaintList, this);
-        rvComplaints.setAdapter(adapter);
+        refreshComplaintsList();
 
         registerForContextMenu(rvComplaints);
-
-        updateEmptyState();
 
         fabAdd.setOnClickListener(v -> showAddEditComplaintDialog(null));
 
         return view;
+    }
+
+    private void refreshComplaintsList() {
+        complaintList = DataManager.getInstance().getComplaints();
+        adapter = new ComplaintAdapter(complaintList, this);
+        rvComplaints.setAdapter(adapter);
+        updateEmptyState();
     }
 
     private void updateEmptyState() {
@@ -116,11 +123,11 @@ public class ComplaintsFragment extends Fragment implements ComplaintAdapter.OnC
 
         tvTitle.setText(complaint.getTitle());
         tvDesc.setText(complaint.getDescription());
-        tvCategory.setText("Category: " + complaint.getCategory());
-        tvPriority.setText("Priority: " + complaint.getPriority());
-        tvStatus.setText("Status: " + complaint.getStatus());
-        tvStudent.setText("Student: " + complaint.getStudentName() + " (Room " + complaint.getRoomNo() + ")");
-        tvDate.setText("Reported On: " + complaint.getDate());
+        tvCategory.setText(String.format(Locale.getDefault(), "Category: %s", complaint.getCategory()));
+        tvPriority.setText(String.format(Locale.getDefault(), "Priority: %s", complaint.getPriority()));
+        tvStatus.setText(String.format(Locale.getDefault(), "Status: %s", complaint.getStatus()));
+        tvStudent.setText(String.format(Locale.getDefault(), "Student: %s (Room %s)", complaint.getStudentName(), complaint.getRoomNo()));
+        tvDate.setText(String.format(Locale.getDefault(), "Reported On: %s", complaint.getDate()));
 
         btnClose.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
@@ -140,8 +147,7 @@ public class ComplaintsFragment extends Fragment implements ComplaintAdapter.OnC
                 .setPositiveButton("Delete", (dialog, which) -> {
                     boolean success = DataManager.getInstance().deleteComplaint(complaint.getId());
                     if (success) {
-                        adapter.notifyDataSetChanged();
-                        updateEmptyState();
+                        refreshComplaintsList();
                         Toast.makeText(getContext(), R.string.msg_complaint_deleted, Toast.LENGTH_SHORT).show();
                     }
                 })
@@ -214,7 +220,7 @@ public class ComplaintsFragment extends Fragment implements ComplaintAdapter.OnC
             }
 
             User user = DataManager.getInstance().getCurrentUser();
-            String studentName = user != null ? user.getName() : "Student";
+            String studentName = user != null ? user.getName() : "Alex Johnson";
             String roomNo = user != null ? user.getRoomNumber() : "B-302";
             String todayDate = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
 
@@ -231,11 +237,16 @@ public class ComplaintsFragment extends Fragment implements ComplaintAdapter.OnC
                 int id = DataManager.getInstance().generateComplaintId();
                 Complaint newComplaint = new Complaint(id, title, desc, category, todayDate, status, priority, studentName, roomNo);
                 DataManager.getInstance().addComplaint(newComplaint);
-                Toast.makeText(getContext(), R.string.msg_complaint_added, Toast.LENGTH_SHORT).show();
+
+                boolean isOnline = NetworkUtils.isNetworkAvailable(getContext());
+                if (isOnline) {
+                    Toast.makeText(getContext(), "Saved to SQLite DB & synced to REST API!", Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(getContext(), "Saved locally to SQLite DB (Offline Mode)", Toast.LENGTH_LONG).show();
+                }
             }
 
-            adapter.notifyDataSetChanged();
-            updateEmptyState();
+            refreshComplaintsList();
             dialog.dismiss();
         });
 

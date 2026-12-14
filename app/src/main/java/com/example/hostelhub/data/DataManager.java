@@ -1,9 +1,12 @@
 package com.example.hostelhub.data;
 
+import android.content.Context;
+
 import com.example.hostelhub.models.Complaint;
 import com.example.hostelhub.models.MessItem;
 import com.example.hostelhub.models.Notice;
 import com.example.hostelhub.models.User;
+import com.example.hostelhub.network.ApiClient;
 
 import java.util.ArrayList;
 
@@ -12,14 +15,15 @@ public class DataManager {
 
     private User currentUser;
     private final ArrayList<User> userList;
-    private final ArrayList<Complaint> complaintList;
     private final ArrayList<Notice> noticeList;
     private final ArrayList<MessItem> messList;
-    private int nextComplaintId = 101;
+    private DatabaseHelper dbHelper;
+    private SessionManager sessionManager;
+    private Context appContext;
+    private int nextComplaintId = 105;
 
     private DataManager() {
         userList = new ArrayList<>();
-        complaintList = new ArrayList<>();
         noticeList = new ArrayList<>();
         messList = new ArrayList<>();
 
@@ -31,6 +35,17 @@ public class DataManager {
             instance = new DataManager();
         }
         return instance;
+    }
+
+    public void init(Context context) {
+        if (context != null && this.appContext == null) {
+            this.appContext = context.getApplicationContext();
+            this.dbHelper = new DatabaseHelper(appContext);
+            this.sessionManager = new SessionManager(appContext);
+            if (sessionManager.isLoggedIn()) {
+                this.currentUser = sessionManager.getUserDetails();
+            }
+        }
     }
 
     private void initMockData() {
@@ -47,55 +62,6 @@ public class DataManager {
         );
         userList.add(defaultUser);
         currentUser = defaultUser;
-
-        // Sample Complaints
-        complaintList.add(new Complaint(
-                nextComplaintId++,
-                "Air Conditioner Not Cooling",
-                "The split AC unit in Room B-302 is blowing warm air since yesterday afternoon.",
-                "Electrical / Maintenance",
-                "2025-05-10",
-                "Pending",
-                "High",
-                "Alex Johnson",
-                "B-302"
-        ));
-
-        complaintList.add(new Complaint(
-                nextComplaintId++,
-                "Leaking Bathroom Faucet",
-                "Water leaking continuously from the washbasin tap causing water wastage.",
-                "Plumbing",
-                "2025-05-08",
-                "In Progress",
-                "Medium",
-                "Alex Johnson",
-                "B-302"
-        ));
-
-        complaintList.add(new Complaint(
-                nextComplaintId++,
-                "Wi-Fi Connection Dropping",
-                "Frequent disconnections on 3rd floor Block B Wi-Fi router during study hours.",
-                "Internet / IT",
-                "2025-05-05",
-                "Resolved",
-                "Low",
-                "Alex Johnson",
-                "B-302"
-        ));
-
-        complaintList.add(new Complaint(
-                nextComplaintId++,
-                "Study Table Chair Broken",
-                "One leg of the wooden study table chair is loose and unstable.",
-                "Furniture",
-                "2025-05-02",
-                "Resolved",
-                "Low",
-                "Alex Johnson",
-                "B-302"
-        ));
 
         // Sample Notices
         noticeList.add(new Notice(
@@ -201,11 +167,17 @@ public class DataManager {
 
     // User Operations
     public User getCurrentUser() {
+        if (sessionManager != null && sessionManager.isLoggedIn()) {
+            return sessionManager.getUserDetails();
+        }
         return currentUser;
     }
 
     public void setCurrentUser(User currentUser) {
         this.currentUser = currentUser;
+        if (sessionManager != null && currentUser != null) {
+            sessionManager.createLoginSession(currentUser);
+        }
     }
 
     public boolean validateUser(String emailOrUsername, String password) {
@@ -213,6 +185,9 @@ public class DataManager {
             if ((user.getEmail().equalsIgnoreCase(emailOrUsername) || user.getUsername().equalsIgnoreCase(emailOrUsername))
                     && user.getPassword().equals(password)) {
                 this.currentUser = user;
+                if (sessionManager != null) {
+                    sessionManager.createLoginSession(user);
+                }
                 return true;
             }
         }
@@ -227,6 +202,9 @@ public class DataManager {
         }
         userList.add(newUser);
         this.currentUser = newUser;
+        if (sessionManager != null) {
+            sessionManager.createLoginSession(newUser);
+        }
         return true;
     }
 
@@ -250,49 +228,50 @@ public class DataManager {
     }
 
     public void logout() {
-        // Keep default user or clear session state if desired
+        if (sessionManager != null) {
+            sessionManager.logoutUser();
+        }
+        this.currentUser = null;
     }
 
-    // Complaints Operations
+    // SQLite Complaints Operations
     public ArrayList<Complaint> getComplaints() {
-        return complaintList;
+        if (dbHelper != null) {
+            return dbHelper.getAllComplaints();
+        }
+        return new ArrayList<>();
     }
 
     public int generateComplaintId() {
-        return nextComplaintId++;
+        return (int) (System.currentTimeMillis() % 100000) + nextComplaintId++;
     }
 
     public void addComplaint(Complaint complaint) {
-        complaintList.add(0, complaint);
+        if (dbHelper != null) {
+            dbHelper.insertComplaint(complaint, false);
+            if (appContext != null) {
+                ApiClient.syncOfflineComplaints(appContext);
+            }
+        }
     }
 
     public boolean updateComplaint(Complaint updatedComplaint) {
-        for (int i = 0; i < complaintList.size(); i++) {
-            if (complaintList.get(i).getId() == updatedComplaint.getId()) {
-                complaintList.set(i, updatedComplaint);
-                return true;
+        if (dbHelper != null) {
+            int rows = dbHelper.updateComplaint(updatedComplaint);
+            if (appContext != null) {
+                ApiClient.syncOfflineComplaints(appContext);
             }
+            return rows > 0;
         }
         return false;
     }
 
     public boolean deleteComplaint(int complaintId) {
-        for (int i = 0; i < complaintList.size(); i++) {
-            if (complaintList.get(i).getId() == complaintId) {
-                complaintList.remove(i);
-                return true;
-            }
+        if (dbHelper != null) {
+            int rows = dbHelper.deleteComplaint(complaintId);
+            return rows > 0;
         }
         return false;
-    }
-
-    public Complaint getComplaintById(int complaintId) {
-        for (Complaint c : complaintList) {
-            if (c.getId() == complaintId) {
-                return c;
-            }
-        }
-        return null;
     }
 
     // Notices & Mess
@@ -302,5 +281,9 @@ public class DataManager {
 
     public ArrayList<MessItem> getMessItems() {
         return messList;
+    }
+
+    public SessionManager getSessionManager() {
+        return sessionManager;
     }
 }

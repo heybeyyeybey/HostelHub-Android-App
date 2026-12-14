@@ -22,6 +22,9 @@ public class RegisterActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        DataManager.getInstance().init(this);
+
         setContentView(R.layout.activity_register);
 
         etName = findViewById(R.id.et_register_name);

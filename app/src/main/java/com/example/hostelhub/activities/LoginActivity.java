@@ -21,6 +21,9 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        DataManager.getInstance().init(this);
+
         setContentView(R.layout.activity_login);
 
         etEmailUsername = findViewById(R.id.et_login_email);

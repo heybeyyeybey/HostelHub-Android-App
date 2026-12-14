@@ -22,6 +22,7 @@ import com.example.hostelhub.R;
 import com.example.hostelhub.adapters.TabPagerAdapter;
 import com.example.hostelhub.data.DataManager;
 import com.example.hostelhub.models.User;
+import com.example.hostelhub.network.ApiClient;
 import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
@@ -36,7 +37,14 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Initialize DataManager & SQLite/Session storage
+        DataManager.getInstance().init(this);
+
         setContentView(R.layout.activity_main);
+
+        // Sync any pending offline complaints if network is available
+        ApiClient.syncOfflineComplaints(this);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -61,6 +69,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         CardView cardMess = findViewById(R.id.card_mess);
         CardView cardSchedule = findViewById(R.id.card_schedule);
         CardView cardProfile = findViewById(R.id.card_profile);
+        CardView cardWebsite = findViewById(R.id.card_website);
 
         // Setup Tabs + ViewPager2
         TabLayout tabLayout = findViewById(R.id.tab_layout);
@@ -97,6 +106,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         cardSchedule.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, ScheduleActivity.class)));
 
         cardProfile.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, ProfileActivity.class)));
+
+        cardWebsite.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, WebViewActivity.class)));
 
         // Handle Back Press for Navigation Drawer
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -135,7 +146,10 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
-        if (id == R.id.action_profile) {
+        if (id == R.id.action_website) {
+            startActivity(new Intent(this, WebViewActivity.class));
+            return true;
+        } else if (id == R.id.action_profile) {
             startActivity(new Intent(this, ProfileActivity.class));
             return true;
         } else if (id == R.id.action_settings) {
@@ -166,6 +180,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             viewPager.setCurrentItem(2, true);
         } else if (id == R.id.nav_schedule) {
             startActivity(new Intent(this, ScheduleActivity.class));
+        } else if (id == R.id.nav_website) {
+            startActivity(new Intent(this, WebViewActivity.class));
         } else if (id == R.id.nav_profile) {
             startActivity(new Intent(this, ProfileActivity.class));
         } else if (id == R.id.nav_logout) {
